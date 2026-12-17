@@ -1,7 +1,7 @@
 # DigiComm Studio 📡
 
-> **آزمایشگاه تعاملی و مدرن شبیه‌سازی مهندسی مخابرات دیجیتال در مرورگر وب**  
-> **Interactive Web-Based Digital Communications Simulation Lab**  
+> **پنل تعاملی آموزشی مخابرات دیجیتال — پوشش کامل ۱۶ فصل کتاب پروآکیس و صالحی (ویرایش پنجم)**  
+> **Interactive Bilingual Digital Communications Educational Panel — Full 16-Chapter Curriculum**  
 > بر اساس کتاب مرجع *مخابرات دیجیتال* (ویرایش پنجم) اثر جان پروکیس و مسعود صالحی  
 > Based on *Digital Communications* (5th Edition) by John G. Proakis & Masoud Salehi.
 

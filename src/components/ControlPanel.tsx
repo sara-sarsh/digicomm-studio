@@ -363,42 +363,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         {!isRunning ? (
           <button
             onClick={onStart}
-            style={{
-              flex: 1,
-              backgroundColor: 'var(--color-accent)',
-              color: '#000',
-              fontWeight: 600,
-              padding: '10px 16px',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '0.95rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
+            className="btn-run"
           >
             <span>▶</span> Run Simulation
           </button>
         ) : (
           <button
             onClick={onStop}
-            style={{
-              flex: 1,
-              backgroundColor: '#ef4444',
-              color: '#fff',
-              fontWeight: 600,
-              padding: '10px 16px',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '0.95rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
+            className="btn-stop"
           >
             <span>⏹</span> Stop Engine
           </button>
@@ -408,19 +380,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           onClick={onExportPython}
           disabled={isRunning}
           title="Generate and download standalone Python/NumPy simulation script"
-          style={{
-            backgroundColor: 'transparent',
-            color: 'var(--color-text)',
-            border: '1px solid var(--color-border)',
-            padding: '10px 14px',
-            borderRadius: '6px',
-            fontSize: '0.95rem',
-            cursor: isRunning ? 'not-allowed' : 'pointer',
-            opacity: isRunning ? 0.5 : 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
+          className="btn-export"
         >
           <span>🐍</span> Export Python
         </button>

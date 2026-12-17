@@ -364,3 +364,141 @@ export function generatePythonCode(config: SimConfig): string {
       return generateAwgnScript(config);
   }
 }
+
+export function generateChapterPythonCode(
+  chapterNumber: number,
+  config: SimConfig,
+  params: Record<string, number | string | boolean> = {}
+): string {
+  const rolloff = Number(params.rolloff ?? 0.35);
+  const stepSize = Number(params.stepSize ?? 0.04);
+  const pnDegree = Number(params.pnDegree ?? 4);
+  const crossCorr = Number(params.crossCorr ?? 0.25);
+
+  switch (chapterNumber) {
+    case 5:
+      return generateHeader('Ch. 5: Costas Carrier Phase Recovery PLL', config) + `
+PHASE_OFFSET_DEG = ${Number(params.phaseOffsetDeg ?? 32)}
+LOOP_GAIN = ${Number(params.loopGain ?? 0.14)}
+NUM_SYMBOLS = 200
+
+def run_pll():
+    np.random.seed(42)
+    true_phase = np.deg2rad(PHASE_OFFSET_DEG)
+    est_phase, integrator = 0.0, 0.0
+    kp, ki = LOOP_GAIN, 0.25 * (LOOP_GAIN ** 2)
+    errors = []
+    for _ in range(NUM_SYMBOLS):
+        sym = (np.random.choice([-1, 1]) + 1j * np.random.choice([-1, 1])) / np.sqrt(2)
+        rx = sym * np.exp(1j * true_phase) + 0.08 * (np.random.randn() + 1j * np.random.randn())
+        z = rx * np.exp(-1j * est_phase)
+        dec = (1 if z.real >= 0 else -1) + 1j * (1 if z.imag >= 0 else -1)
+        dec /= np.sqrt(2)
+        err = np.imag(z * np.conj(dec))
+        integrator += ki * err
+        est_phase += kp * err + integrator
+        errors.append(np.rad2deg(true_phase - est_phase))
+    plt.plot(errors)
+    plt.xlabel('Symbol Index n'); plt.ylabel('Phase Error (deg)')
+    plt.title('Proakis Ch. 5 — Decision-Directed Costas Loop Convergence')
+    plt.grid(True); plt.show()
+
+if __name__ == '__main__':
+    run_pll()
+`;
+
+    case 6:
+      return generateHeader('Ch. 6: Shannon Bandwidth-Power Efficiency Tradeoff', config) + `
+eta = np.linspace(0.05, 10.0, 200)
+eb_n0_db = 10.0 * np.log10((2.0 ** eta - 1.0) / eta)
+
+plt.figure(figsize=(8, 5))
+plt.plot(eb_n0_db, eta, label='Shannon Capacity Bound')
+plt.axvline(10 * np.log10(np.log(2)), color='r', linestyle='--', label='Shannon Limit (-1.59 dB)')
+plt.xlabel('Eb/N0 (dB)'); plt.ylabel('Spectral Efficiency R/W (bits/s/Hz)')
+plt.title('Proakis Ch. 6 — Bandwidth-Power Efficiency Tradeoff')
+plt.grid(True); plt.legend(); plt.show()
+`;
+
+    case 7:
+    case 8:
+      return generateCodedScript(config);
+
+    case 9:
+      return generateHeader('Ch. 9: Raised Cosine Pulse Shaping & Eye Diagram', config) + `
+ALPHA = ${rolloff}
+SPS = 20
+
+def raised_cosine(t, alpha):
+    num = np.sinc(t) * np.cos(np.pi * alpha * t)
+    den = 1.0 - (2.0 * alpha * t) ** 2
+    return np.where(np.abs(den) < 1e-8, (alpha / 2.0) * np.sin(np.pi / (2 * alpha + 1e-12)), num / den)
+
+t = np.linspace(-4, 4, 8 * SPS + 1)
+h = raised_cosine(t, ALPHA)
+syms = np.random.choice([-1, 1], size=60)
+upsampled = np.zeros(len(syms) * SPS); upsampled[::SPS] = syms
+wave = np.convolve(upsampled, h, mode='same')
+
+plt.figure(figsize=(8, 5))
+for i in range(4, 50):
+    plt.plot(np.linspace(0, 2, 2 * SPS), wave[i * SPS : (i + 2) * SPS], color='cyan', alpha=0.35)
+plt.axvline(1.0, color='yellow', linestyle='--', label='Optimal t = T')
+plt.title(f'Proakis Ch. 9 — Nyquist Eye Diagram (alpha={ALPHA})')
+plt.grid(True); plt.legend(); plt.show()
+`;
+
+    case 10:
+      return generateHeader('Ch. 10: LMS Adaptive Equalizer Convergence', config) + `
+MU = ${stepSize}
+TAPS = 9
+h = np.array([0.22, 0.9, 0.38])
+tx = np.random.choice([-1.0, 1.0], size=300)
+rx = np.convolve(tx, h, mode='full')[:len(tx)] + 0.05 * np.random.randn(len(tx))
+w = np.zeros(TAPS); w[TAPS // 2] = 1.0
+mse = []
+for n in range(TAPS, len(tx)):
+    x_vec = rx[n : n - TAPS : -1]
+    err = tx[n - TAPS // 2] - np.dot(w, x_vec)
+    w += MU * err * x_vec
+    mse.append(err ** 2)
+
+plt.semilogy(mse)
+plt.xlabel('Iteration'); plt.ylabel('Squared Error')
+plt.title(f'Proakis Ch. 10 — LMS Equalizer Learning Curve (mu={MU})')
+plt.grid(True); plt.show()
+`;
+
+    case 11:
+      return generateOfdmScript(config);
+
+    case 12:
+      return generateHeader('Ch. 12: Spread Spectrum m-Sequence Autocorrelation', config) + `
+DEGREE = ${pnDegree}
+Lc = (1 << DEGREE) - 1
+print(f"Processing Gain Gp = 10*log10({Lc}) = {10*np.log10(Lc):.2f} dB")
+`;
+
+    case 13:
+    case 14:
+      return generateRayleighScript(config);
+
+    case 15:
+      return generateMimoScript(config);
+
+    case 16:
+      return generateHeader('Ch. 16: CDMA Near-Far & ALOHA Throughput', config) + `
+RHO = ${crossCorr}
+G = np.linspace(0, 3, 200)
+plt.figure(figsize=(8, 5))
+plt.plot(G, G * np.exp(-G), label='Slotted ALOHA (max 1/e)')
+plt.plot(G, G * np.exp(-2 * G), '--', label='Pure ALOHA (max 1/2e)')
+plt.xlabel('Offered Load G'); plt.ylabel('Throughput S')
+plt.title(f'Proakis Ch. 16 — Multiuser ALOHA (CDMA rho={RHO})')
+plt.grid(True); plt.legend(); plt.show()
+`;
+
+    default:
+      return generateAwgnScript(config);
+  }
+}
